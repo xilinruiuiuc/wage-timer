@@ -7,7 +7,7 @@ Built as a Xiaomi Vela quick app (`.rpk`) in JavaScript.
 
 ![All screens](docs/screens/overview.png)
 
-**▶ [Try the live demo in your browser](https://YOUR-USERNAME.github.io/wage-timer/)**: a clickable replica of the app running on a virtual band.
+**▶ [Try the live demo in your browser](https://xilinruiuiuc.github.io/wage-timer/)**: a clickable replica of the app running on a virtual band.
 
 <p align="center"><img src="docs/screens/on-shift.gif" width="310" alt="On shift: pay ticking up with a meteor shower"></p>
 
