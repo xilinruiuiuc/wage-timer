@@ -1,0 +1,110 @@
+<template>
+  <!-- Past shifts, newest first. Tap one to fix it. -->
+  <stack class="page">
+    <image class="bg" src="/common/art/bg_plain.png"></image>
+    <image class="abs" style="left: 423px; top: 106px; width: 23px; height: 23px;" src="{{ s0 }}"></image>
+
+    <text class="row clock" style="top: 3px;">{{ clockText }}</text>
+    <text class="row label" style="top: 91px;">history</text>
+    <text class="row sum" style="top: 140px;">{{ summary }}</text>
+
+    <text class="row empty" style="top: 329px;" if="{{ rows.length === 0 }}">no shifts yet</text>
+
+    <list class="list" if="{{ rows.length > 0 }}">
+      <list-item type="shift" class="item" for="{{ rows }}" onclick="openShift($item.idx)">
+        <!-- line 1: date + pay, line 2: time range -->
+        <div class="line1">
+          <text class="day">{{ $item.day }}</text>
+          <text class="pay">{{ $item.pay }}</text>
+        </div>
+        <text class="range">{{ $item.range }}</text>
+      </list-item>
+    </list>
+  </stack>
+</template>
+
+<script>
+import router from '@system.router'
+import * as store from '../../common/store.js'
+import * as anim from '../../common/anim.js'
+
+export default {
+  private: {
+    rows: [],
+    summary: '',
+    clockText: '',
+    s0: '',
+    lastClock: 0,
+    timer: null
+  },
+
+  // reload when coming back from the fix page
+  onShow() {
+    this.frame()
+    this.timer = setInterval(() => { this.frame() }, 100)
+    store.load((s) => {
+      const rows = []
+      for (let i = s.shifts.length - 1; i >= 0; i--) {   // newest first
+        const sh = s.shifts[i]
+        rows.push({
+          idx: i,
+          day: store.day(sh.start),
+          range: store.clock(sh.start) + ' - ' + store.clock(sh.end) + ' · ' + store.hm(sh.end - sh.start),
+          pay: store.money(store.shiftPay(sh))
+        })
+      }
+      this.rows = rows
+      this.summary = s.shifts.length + ' shifts · ' + store.money(store.totalPay(s))
+    })
+  },
+
+  onHide() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null }
+  },
+
+  frame() {
+    const t = Date.now()
+    this.s0 = anim.starSrc('y', t, 2200, 0, 16)
+    if (t - this.lastClock >= 1000) {
+      this.lastClock = t
+      this.clockText = store.clockNow()
+    }
+  },
+
+  openShift(idx) {
+    router.push({ uri: '/pages/review', params: { idx: idx, isNew: 0 } })
+  }
+}
+</script>
+
+<style>
+@font-face {
+  font-family: Caveat;
+  src: url('/common/fonts/Caveat.ttf');
+}
+text { font-family: Caveat; color: #ffffff; }
+
+.page { width: 480px; height: 686px; background-color: #000000; }
+.bg { width: 480px; height: 686px; }
+.abs { position: absolute; }
+.row { position: absolute; left: 0px; width: 480px; text-align: center; }
+
+.clock { font-size: 77px; font-weight: bold; }
+.label { font-size: 46px; color: #9a9a9a; }
+.sum { font-size: 49px; color: #ffe066; }
+.empty { font-size: 46px; color: #777777; }
+
+.list { position: absolute; left: 20px; top: 209px; width: 440px; height: 471px; }
+.item {
+  width: 440px;
+  height: 120px;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom-width: 1px;
+  border-bottom-color: #222222;
+}
+.line1 { flex-direction: row; justify-content: space-between; align-items: center; }
+.day { font-size: 46px; }
+.pay { font-size: 51px; font-weight: bold; }
+.range { font-size: 33px; color: #999999; }
+</style>

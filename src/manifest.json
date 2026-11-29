@@ -1,0 +1,28 @@
+{
+  "package": "com.xilin.wagetimer",
+  "name": "Wage Timer",
+  "versionName": "3.9.0",
+  "versionCode": 12,
+  "minPlatformVersion": 1000,
+  "icon": "/common/art/logo.png",
+  "deviceTypeList": ["watch"],
+  "features": [
+    { "name": "system.storage" },
+    { "name": "system.prompt" },
+    { "name": "system.router" }
+  ],
+  "config": {
+    "logLevel": "log",
+    "designWidth": 480
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index":    { "component": "index" },
+      "pages/review":   { "component": "index" },
+      "pages/history":  { "component": "index" },
+      "pages/settings": { "component": "index" },
+      "pages/setup":    { "component": "index" }
+    }
+  }
+}

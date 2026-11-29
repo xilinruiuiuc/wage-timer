@@ -1,0 +1,138 @@
+<template>
+  <!-- First-run setup: pick your hourly wage -->
+  <stack class="page">
+    <image class="bg" src="/common/art/bg_plain.png"></image>
+    <image class="abs" style="left: 409px; top: 117px; width: 26px; height: 26px;" src="{{ s0 }}"></image>
+    <image class="abs" style="left: 43px; top: 137px; width: 20px; height: 20px;" src="{{ s1 }}"></image>
+
+    <text class="row clock" style="top: 3px;">{{ clockText }}</text>
+    <text class="row hello" style="top: 109px;">hi there</text>
+    <text class="row ask" style="top: 180px;">what's your hourly pay?</text>
+
+    <!-- wage, with -$1 / +$1 circles -->
+    <text class="row wage" style="top: 260px;">{{ wageText }}</text>
+    <image class="abs" style="left: 6px; top: 294px; width: 80px; height: 80px;" src="/common/art/circ_m_56.png"></image>
+    <div class="tap2" style="left: 6px; top: 294px; width: 80px; height: 80px;" onclick="changeWage(-1)"></div>
+    <image class="abs" style="left: 394px; top: 294px; width: 80px; height: 80px;" src="/common/art/circ_p_56.png"></image>
+    <div class="tap2" style="left: 394px; top: 294px; width: 80px; height: 80px;" onclick="changeWage(1)"></div>
+
+    <image class="abs" style="left: 120px; top: 384px; width: 240px; height: 20px;" src="/common/art/hl_168.png"></image>
+    <!-- fine tune by 25 cents -->
+    <div class="chips">
+      <text class="chip" onclick="changeWage(-0.25)">- 25¢</text>
+      <text class="chip" onclick="changeWage(0.25)">+ 25¢</text>
+    </div>
+    <text class="row note" style="top: 477px;">change it later in settings</text>
+
+    <image class="abs" style="left: 120px; top: 551px; width: 240px; height: 74px;" src="/common/art/oval_y_168x52.png"></image>
+      <div class="tap2" style="left: 120px; top: 551px; width: 240px; height: 74px;" onclick="finish">
+      <text class="go-text">let's go</text>
+    </div>
+  </stack>
+</template>
+
+<script>
+import router from '@system.router'
+import * as store from '../../common/store.js'
+import * as anim from '../../common/anim.js'
+
+export default {
+  private: {
+    state: null,
+    wageText: '$15.00',
+    clockText: '',
+    s0: '', s1: '',
+    timer: null,
+    lastClock: 0
+  },
+
+  onInit() {
+    store.load((s) => {
+      this.state = s
+      this.wageText = store.money(s.wage)
+    })
+  },
+
+  onShow() {
+    this.frame()
+    this.timer = setInterval(() => { this.frame() }, 100)
+  },
+
+  onHide() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null }
+  },
+
+  frame() {
+    const t = Date.now()
+    this.s0 = anim.starSrc('y', t, 2200, 0, 18)
+    this.s1 = anim.starSrc('w', t, 2600, 900, 14)
+    if (t - this.lastClock >= 1000) {
+      this.lastClock = t
+      this.clockText = store.clockNow()
+    }
+  },
+
+  changeWage(delta) {
+    const s = this.state
+    if (!s) return
+    s.wage = Math.max(0, Math.round((s.wage + delta) * 100) / 100)
+    this.wageText = store.money(s.wage)
+  },
+
+  // Save the wage, mark setup as done, go to the home page
+  finish() {
+    const s = this.state
+    if (!s) return
+    s.setupDone = true
+    store.save(s)
+    router.replace({ uri: '/pages/index' })
+  }
+}
+</script>
+
+<style>
+@font-face {
+  font-family: Caveat;
+  src: url('/common/fonts/Caveat.ttf');
+}
+text { font-family: Caveat; color: #ffffff; }
+
+.page { width: 480px; height: 686px; background-color: #000000; }
+.bg { width: 480px; height: 686px; }
+.abs { position: absolute; }
+.row { position: absolute; left: 0px; width: 480px; text-align: center; }
+
+.clock { font-size: 80px; font-weight: bold; }
+.hello { font-size: 63px; color: #ffe066; }
+.ask { font-size: 46px; color: #aaaaaa; }
+.wage { font-size: 120px; font-weight: bold; }
+.note { font-size: 37px; color: #888888; }
+
+/* invisible 60x60 tap area over each drawn -/+ circle */
+.tap { position: absolute; width: 86px; height: 86px; }
+
+.chips {
+  position: absolute;
+  left: 0px;
+  top: 406px;
+  width: 480px;
+  height: 66px;
+  flex-direction: row;
+  justify-content: center;
+}
+.chip { font-size: 49px; color: #bbbbbb; padding-left: 34px; padding-right: 34px; }
+
+.go {
+  position: absolute;
+  left: 120px;
+  top: 551px;
+  width: 240px;
+  height: 74px;
+  justify-content: center;
+  align-items: center;
+}
+.go-text { font-size: 63px; color: #ffe066; }
+
+/* invisible tap area laid over a hand-drawn image */
+.tap2 { position: absolute; justify-content: center; align-items: center; }
+</style>

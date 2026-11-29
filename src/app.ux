@@ -1,0 +1,7 @@
+<script>
+// App entry. No global logic needed for this app.
+export default {
+  onCreate() {},
+  onDestroy() {}
+}
+</script>

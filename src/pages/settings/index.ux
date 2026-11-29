@@ -1,0 +1,146 @@
+<template>
+  <stack class="page">
+    <image class="bg" src="/common/art/bg_plain.png"></image>
+    <image class="abs" style="left: 49px; top: 129px; width: 23px; height: 23px;" src="{{ s0 }}"></image>
+    <image class="abs" style="left: 431px; top: 509px; width: 20px; height: 20px;" src="{{ s1 }}"></image>
+
+    <text class="row clock" style="top: 3px;">{{ clockText }}</text>
+    <text class="row label" style="top: 151px;">hourly wage</text>
+
+    <!-- wage, with -$1 / +$1 circles -->
+    <text class="row wage" style="top: 229px;">{{ wageText }}</text>
+    <image class="abs" style="left: 6px; top: 263px; width: 80px; height: 80px;" src="/common/art/circ_m_56.png"></image>
+    <div class="tap2" style="left: 6px; top: 263px; width: 80px; height: 80px;" onclick="changeWage(-1)"></div>
+    <image class="abs" style="left: 394px; top: 263px; width: 80px; height: 80px;" src="/common/art/circ_p_56.png"></image>
+    <div class="tap2" style="left: 394px; top: 263px; width: 80px; height: 80px;" onclick="changeWage(1)"></div>
+
+    <div class="chips">
+      <text class="chip" onclick="changeWage(-0.25)">- 25¢</text>
+      <text class="chip" onclick="changeWage(0.25)">+ 25¢</text>
+    </div>
+    <image class="abs" style="left: 120px; top: 353px; width: 240px; height: 20px;" src="/common/art/hl_168.png"></image>
+    <text class="row note" style="top: 446px;">only changes new shifts</text>
+
+    <image class="abs" style="left: 71px; top: 543px; width: 337px; height: 69px;" src="/common/art/oval_r_236x48.png"></image>
+      <!-- erase: tap once to arm, tap again within 3 s to erase -->
+      <div class="tap2" style="left: 71px; top: 543px; width: 337px; height: 69px;" onclick="tapErase">
+      <text class="erase">{{ eraseArmed ? 'tap again to erase' : 'erase all shifts' }}</text>
+    </div>
+  </stack>
+</template>
+
+<script>
+import prompt from '@system.prompt'
+import * as store from '../../common/store.js'
+import * as anim from '../../common/anim.js'
+
+export default {
+  private: {
+    state: null,
+    wageText: '$15.00',
+    clockText: '',
+    s0: '', s1: '',
+    timer: null,
+    lastClock: 0,
+    eraseArmed: false,   // first tap on erase done?
+    armedAt: 0
+  },
+
+  onInit() {
+    store.load((s) => {
+      this.state = s
+      this.wageText = store.money(s.wage)
+    })
+  },
+
+  onShow() {
+    this.frame()
+    this.timer = setInterval(() => { this.frame() }, 100)
+  },
+
+  onHide() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null }
+  },
+
+  frame() {
+    const t = Date.now()
+    if (this.eraseArmed && t - this.armedAt > 3000) this.eraseArmed = false
+    this.s0 = anim.starSrc('y', t, 2200, 0, 16)
+    this.s1 = anim.starSrc('w', t, 2600, 900, 14)
+    if (t - this.lastClock >= 1000) {
+      this.lastClock = t
+      this.clockText = store.clockNow()
+    }
+  },
+
+  changeWage(delta) {
+    const s = this.state
+    if (!s) return
+    // don't change the rate in the middle of a shift
+    if (s.running) {
+      prompt.showToast({ message: 'clock out first' })
+      return
+    }
+    s.wage = Math.max(0, Math.round((s.wage + delta) * 100) / 100)
+    store.save(s)
+    this.wageText = store.money(s.wage)
+  },
+
+  // first tap arms, second tap (within 3 s) erases
+  tapErase() {
+    if (!this.eraseArmed) {
+      this.eraseArmed = true
+      this.armedAt = Date.now()
+      return
+    }
+    this.eraseArmed = false
+    this.resetAll()
+  },
+
+  resetAll() {
+    const wage = this.state ? this.state.wage : 15
+    const s = store.defaults()
+    s.wage = wage        // keep the wage
+    s.setupDone = true   // don't show the welcome page again
+    this.state = s
+    store.save(s)
+    prompt.showToast({ message: 'all shifts erased' })
+  }
+}
+</script>
+
+<style>
+@font-face {
+  font-family: Caveat;
+  src: url('/common/fonts/Caveat.ttf');
+}
+text { font-family: Caveat; color: #ffffff; }
+
+.page { width: 480px; height: 686px; background-color: #000000; }
+.bg { width: 480px; height: 686px; }
+.abs { position: absolute; }
+.row { position: absolute; left: 0px; width: 480px; text-align: center; }
+
+.clock { font-size: 80px; font-weight: bold; }
+.label { font-size: 49px; color: #9a9a9a; }
+.wage { font-size: 120px; font-weight: bold; }
+.note { font-size: 39px; color: #888888; }
+.erase { font-size: 46px; color: #ff7a7a; }
+
+/* invisible 60x60 tap area over the drawn -/+ circles */
+.tap { position: absolute; width: 86px; height: 86px; }
+
+.chips {
+  position: absolute;
+  left: 0px;
+  top: 374px;
+  width: 480px;
+  height: 66px;
+  flex-direction: row;
+  justify-content: center;
+}
+.chip { font-size: 49px; color: #bbbbbb; padding-left: 34px; padding-right: 34px; }
+
+/* invisible tap area laid over a hand-drawn image */
+.tap2 { position: absolute; justify-content: center; align-items: center; }
+</style>

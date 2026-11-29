@@ -1,0 +1,220 @@
+<template>
+  <!-- Fix a shift: adjust start / end time -->
+  <stack class="page">
+    <image class="bg" src="/common/art/bg_plain.png"></image>
+    <image class="abs" style="left: 26px; top: 214px; width: 20px; height: 20px;" src="{{ s0 }}"></image>
+    <image class="abs" style="left: 434px; top: 214px; width: 20px; height: 20px;" src="{{ s1 }}"></image>
+
+    <text class="row clock" style="top: 0px;">{{ clockText }}</text>
+    <text class="row title" style="top: 91px;">{{ title }}</text>
+    <!-- font size shrinks automatically for long amounts -->
+    <text class="row money" style="top: 97px; font-size: {{ paySize }}px;">{{ payText }}</text>
+    <text class="row info" style="top: 260px;">{{ durText }}</text>
+
+    <!-- start time with hand-drawn -/+ buttons -->
+    <text class="row lbl" style="top: 309px;">start</text>
+    <text class="row val" style="top: 334px;">{{ startText }}</text>
+    <image class="abs" style="left: 11px; top: 329px; width: 69px; height: 69px;" src="/common/art/circ_m_48.png"></image>
+    <div class="tap2" style="left: 11px; top: 329px; width: 69px; height: 69px;" onclick="adjust('start', -1)"></div>
+    <image class="abs" style="left: 400px; top: 329px; width: 69px; height: 69px;" src="/common/art/circ_p_48.png"></image>
+    <div class="tap2" style="left: 400px; top: 329px; width: 69px; height: 69px;" onclick="adjust('start', 1)"></div>
+
+    <!-- end time -->
+    <text class="row lbl" style="top: 397px;">end</text>
+    <text class="row val" style="top: 423px;">{{ endText }}</text>
+    <image class="abs" style="left: 11px; top: 420px; width: 69px; height: 69px;" src="/common/art/circ_m_48.png"></image>
+    <div class="tap2" style="left: 11px; top: 420px; width: 69px; height: 69px;" onclick="adjust('end', -1)"></div>
+    <image class="abs" style="left: 400px; top: 420px; width: 69px; height: 69px;" src="/common/art/circ_p_48.png"></image>
+    <div class="tap2" style="left: 400px; top: 420px; width: 69px; height: 69px;" onclick="adjust('end', 1)"></div>
+
+    <!-- how far each tap of -/+ moves the time -->
+    <div class="chips">
+      <text class="chip {{ stepIdx === 0 ? 'on' : '' }}" onclick="setStep(0)">1m</text>
+      <text class="chip {{ stepIdx === 1 ? 'on' : '' }}" onclick="setStep(1)">5m</text>
+      <text class="chip {{ stepIdx === 2 ? 'on' : '' }}" onclick="setStep(2)">10m</text>
+      <text class="chip {{ stepIdx === 3 ? 'on' : '' }}" onclick="setStep(3)">1h</text>
+    </div>
+
+    <image class="abs" style="left: 129px; top: 557px; width: 223px; height: 69px;" src="/common/art/oval_y_156x48.png"></image>
+    <div class="tap2" style="left: 129px; top: 557px; width: 223px; height: 69px;" onclick="done">
+      <text class="done-text">looks good</text>
+    </div>
+
+    <!-- delete: tap once to arm, tap again within 3 s to delete -->
+    <div class="tap2" style="left: 60px; top: 626px; width: 360px; height: 57px;" onclick="tapDelete">
+      <text class="del {{ delArmed ? 'del-armed' : '' }}">{{ delArmed ? 'tap again to delete' : 'delete this shift' }}</text>
+    </div>
+  </stack>
+</template>
+
+<script>
+import router from '@system.router'
+import prompt from '@system.prompt'
+import * as store from '../../common/store.js'
+import * as anim from '../../common/anim.js'
+
+// Pick a font size so long amounts still fit (336-space sizes, by length)
+function fit(text, sizes) {
+  const i = Math.min(Math.max(text.length - 6, 0), sizes.length - 1)
+  return Math.round(sizes[i] * anim.K)
+}
+
+const STEPS = [1, 5, 10, 60]      // minutes per tap
+const MIN_SHIFT = 60 * 1000      // a shift is at least 1 minute
+const ARM_MS = 3000              // second tap must come within 3 s
+
+export default {
+  // passed in from router.push params
+  protected: {
+    idx: -1,
+    isNew: 0
+  },
+
+  private: {
+    state: null,
+    timer: null,
+    lastClock: 0,
+    s0: '', s1: '',
+    stepIdx: 1,
+    delArmed: false,   // first tap on "delete" done?
+    armedAt: 0,
+    clockText: '',
+    title: '',
+    payText: '$0.00',
+    paySize: 177,
+    durText: '',
+    startText: '',
+    endText: ''
+  },
+
+  onInit() {
+    store.load((s) => {
+      this.state = s
+      this.refresh()
+    })
+  },
+
+  // twinkle stars, keep the clock ticking, un-arm delete after 3 s
+  onShow() {
+    this.frame()
+    this.timer = setInterval(() => { this.frame() }, 100)
+  },
+
+  onHide() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null }
+  },
+
+  frame() {
+    const t = Date.now()
+    this.s0 = anim.starSrc('w', t, 2400, 0, 14)
+    this.s1 = anim.starSrc('y', t, 2200, 800, 14)
+    if (this.delArmed && t - this.armedAt > ARM_MS) this.delArmed = false
+    if (t - this.lastClock >= 1000) {
+      this.lastClock = t
+      this.clockText = store.clockNow()
+    }
+  },
+
+  // the shift being edited
+  shift() {
+    const i = parseInt(this.idx)
+    if (!this.state || isNaN(i)) return null
+    return this.state.shifts[i] || null
+  },
+
+  refresh() {
+    const sh = this.shift()
+    this.clockText = store.clockNow()
+    if (!sh) return
+    const len = sh.end - sh.start
+    if (parseInt(this.isNew) === 1) {
+      // only speak up when the shift looks too long
+      this.title = len > store.LONG_SHIFT_MS ? 'oops, forgot to stop?' : ''
+    } else {
+      this.title = 'fix this shift'
+    }
+    this.payText = store.money(store.shiftPay(sh))
+    this.paySize = fit(this.payText, [124, 114, 100, 88])     // $80.25 .. $1,234.56
+    this.durText = store.hm(len) + ' · ' + store.money(sh.wage) + '/hr'
+    this.startText = store.day(sh.start) + ', ' + store.clock(sh.start)
+    this.endText = store.day(sh.end) + ', ' + store.clock(sh.end)
+  },
+
+  // move start or end by one step; dir is -1 or +1
+  adjust(which, dir) {
+    const sh = this.shift()
+    if (!sh) return
+    const delta = dir * STEPS[this.stepIdx] * 60000
+    if (which === 'start') {
+      // start must stay before end
+      sh.start = Math.min(sh.start + delta, sh.end - MIN_SHIFT)
+    } else {
+      // end must stay after start and can't be in the future
+      sh.end = Math.min(Math.max(sh.end + delta, sh.start + MIN_SHIFT), Date.now())
+    }
+    store.save(this.state)
+    this.refresh()
+  },
+
+  setStep(i) {
+    this.stepIdx = i
+  },
+
+  // first tap arms, second tap deletes
+  tapDelete() {
+    if (!this.delArmed) {
+      this.delArmed = true
+      this.armedAt = Date.now()
+      return
+    }
+    if (!this.shift()) return
+    this.state.shifts.splice(parseInt(this.idx), 1)
+    store.save(this.state)
+    prompt.showToast({ message: 'shift deleted' })
+    router.back()
+  },
+
+  done() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+@font-face {
+  font-family: Caveat;
+  src: url('/common/fonts/Caveat.ttf');
+}
+text { font-family: Caveat; color: #ffffff; }
+
+.page { width: 480px; height: 686px; background-color: #000000; }
+.bg { width: 480px; height: 686px; }
+.abs { position: absolute; }
+.row { position: absolute; left: 0px; width: 480px; text-align: center; }
+
+.clock { font-size: 100px; font-weight: bold; }
+.title { font-size: 43px; color: #ff9f0a; }
+.money { font-weight: bold; }
+.info { font-size: 37px; color: #999999; }
+.lbl { font-size: 29px; color: #999999; }
+.val { font-size: 46px; }
+
+/* invisible tap area laid over a hand-drawn image */
+.tap2 { position: absolute; justify-content: center; align-items: center; }
+
+.chips {
+  position: absolute;
+  left: 0px;
+  top: 491px;
+  width: 480px;
+  height: 54px;
+  flex-direction: row;
+  justify-content: center;
+}
+.chip { font-size: 43px; color: #777777; padding-left: 20px; padding-right: 20px; }
+.on { color: #ffe066; }
+
+.done-text { font-size: 51px; color: #ffe066; }
+.del { font-size: 46px; color: #999999; }
+.del-armed { color: #ff7a7a; }
+</style>

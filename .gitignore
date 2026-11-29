@@ -1,0 +1,15 @@
+# dependencies and build output
+node_modules/
+build/
+dist/
+
+# downloaded font (run get_font.sh)
+src/common/fonts/
+
+# old asset folder (no longer used)
+src/common/img/
+
+# temp / system files
+.claude_sync.tgz
+.DS_Store
+*.log
