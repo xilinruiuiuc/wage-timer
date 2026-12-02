@@ -13,3 +13,6 @@ src/common/img/
 .claude_sync.tgz
 .DS_Store
 *.log
+
+# scratch folder used by Claude
+Claude outputs/

@@ -20,12 +20,12 @@
     <div class="tap2" style="left: 400px; top: 329px; width: 69px; height: 69px;" onclick="adjust('start', 1)"></div>
 
     <!-- end time -->
-    <text class="row lbl" style="top: 397px;">end</text>
-    <text class="row val" style="top: 423px;">{{ endText }}</text>
-    <image class="abs" style="left: 11px; top: 420px; width: 69px; height: 69px;" src="/common/art/circ_m_48.png"></image>
-    <div class="tap2" style="left: 11px; top: 420px; width: 69px; height: 69px;" onclick="adjust('end', -1)"></div>
-    <image class="abs" style="left: 400px; top: 420px; width: 69px; height: 69px;" src="/common/art/circ_p_48.png"></image>
-    <div class="tap2" style="left: 400px; top: 420px; width: 69px; height: 69px;" onclick="adjust('end', 1)"></div>
+    <text class="row lbl" style="top: 385px;">end</text>
+    <text class="row val" style="top: 411px;">{{ endText }}</text>
+    <image class="abs" style="left: 11px; top: 408px; width: 69px; height: 69px;" src="/common/art/circ_m_48.png"></image>
+    <div class="tap2" style="left: 11px; top: 408px; width: 69px; height: 69px;" onclick="adjust('end', -1)"></div>
+    <image class="abs" style="left: 400px; top: 408px; width: 69px; height: 69px;" src="/common/art/circ_p_48.png"></image>
+    <div class="tap2" style="left: 400px; top: 408px; width: 69px; height: 69px;" onclick="adjust('end', 1)"></div>
 
     <!-- how far each tap of -/+ moves the time -->
     <div class="chips">
@@ -35,13 +35,13 @@
       <text class="chip {{ stepIdx === 3 ? 'on' : '' }}" onclick="setStep(3)">1h</text>
     </div>
 
-    <image class="abs" style="left: 129px; top: 557px; width: 223px; height: 69px;" src="/common/art/oval_y_156x48.png"></image>
-    <div class="tap2" style="left: 129px; top: 557px; width: 223px; height: 69px;" onclick="done">
+    <image class="abs" style="left: 53px; top: 530px; width: 374px; height: 84px;" src="/common/art/btn_good.png"></image>
+    <div class="tap2" style="left: 53px; top: 530px; width: 374px; height: 84px;" onclick="done">
       <text class="done-text">looks good</text>
     </div>
 
     <!-- delete: tap once to arm, tap again within 3 s to delete -->
-    <div class="tap2" style="left: 60px; top: 626px; width: 360px; height: 57px;" onclick="tapDelete">
+    <div class="tap2" style="left: 60px; top: 622px; width: 360px; height: 56px;" onclick="tapDelete">
       <text class="del {{ delArmed ? 'del-armed' : '' }}">{{ delArmed ? 'tap again to delete' : 'delete this shift' }}</text>
     </div>
   </stack>
@@ -55,7 +55,7 @@ import * as anim from '../../common/anim.js'
 
 // Pick a font size so long amounts still fit (336-space sizes, by length)
 function fit(text, sizes) {
-  const i = Math.min(Math.max(text.length - 6, 0), sizes.length - 1)
+  const i = Math.min(Math.max(text.length - 5, 0), sizes.length - 1)   // 5 chars = sizes[0]
   return Math.round(sizes[i] * anim.K)
 }
 
@@ -134,7 +134,7 @@ export default {
       this.title = 'fix this shift'
     }
     this.payText = store.money(store.shiftPay(sh))
-    this.paySize = fit(this.payText, [124, 114, 100, 88])     // $80.25 .. $1,234.56
+    this.paySize = fit(this.payText, [124, 110, 96, 86, 76])     // $9.54 .. $1,234.56
     this.durText = store.hm(len) + ' · ' + store.money(sh.wage) + '/hr'
     this.startText = store.day(sh.start) + ', ' + store.clock(sh.start)
     this.endText = store.day(sh.end) + ', ' + store.clock(sh.end)
@@ -182,6 +182,10 @@ export default {
 
 <style>
 @font-face {
+  font-family: CaveatBrush;
+  src: url('/common/fonts/CaveatBrush.ttf');
+}
+@font-face {
   font-family: Caveat;
   src: url('/common/fonts/Caveat.ttf');
 }
@@ -205,7 +209,7 @@ text { font-family: Caveat; color: #ffffff; }
 .chips {
   position: absolute;
   left: 0px;
-  top: 491px;
+  top: 474px;
   width: 480px;
   height: 54px;
   flex-direction: row;
@@ -214,7 +218,7 @@ text { font-family: Caveat; color: #ffffff; }
 .chip { font-size: 43px; color: #777777; padding-left: 20px; padding-right: 20px; }
 .on { color: #ffe066; }
 
-.done-text { font-size: 51px; color: #ffe066; }
+.done-text { font-family: CaveatBrush; font-size: 72px; color: #ffe066; }
 .del { font-size: 46px; color: #999999; }
 .del-armed { color: #ff7a7a; }
 </style>

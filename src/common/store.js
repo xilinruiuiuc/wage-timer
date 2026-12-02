@@ -59,6 +59,15 @@ export function money(x) {
   return '$' + parts.join('.')
 }
 
+// Same, but drops the cents once the amount reaches $1,000.
+// "$1,234.56" is nine characters and has to shrink to fit the screen; "$1,234"
+// is six and stays big. Only used for the two headline figures.
+export function moneyBig(x) {
+  if (x < 1000) return money(x)
+  const whole = String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return '$' + whole
+}
+
 // ms -> "01:23:45"
 export function hms(ms) {
   const sec = Math.floor(Math.max(0, ms) / 1000)

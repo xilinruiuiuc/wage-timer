@@ -5,51 +5,56 @@
 
     <!-- ===== OFF SHIFT ===== -->
     <div class="layer" if="{{ !running }}">
-      <image class="abs" style="left: 23px; top: 103px; width: 74px; height: 74px;" src="/common/art/moon.png"></image>
-      <image class="abs" style="left: 369px; top: 429px; width: 83px; height: 60px;" src="/common/art/constellation.png"></image>
-      <image class="abs" style="left: 86px; top: 356px; width: 309px; height: 20px;" src="/common/art/hl_216.png"></image>
-      <image class="abs" style="left: 120px; top: 123px; width: 20px; height: 20px;" src="{{ s0 }}"></image>
-      <image class="abs" style="left: 400px; top: 117px; width: 31px; height: 31px;" src="{{ s1 }}"></image>
-      <image class="abs" style="left: 23px; top: 303px; width: 23px; height: 23px;" src="{{ s2 }}"></image>
-      <image class="abs" style="left: 437px; top: 337px; width: 20px; height: 20px;" src="{{ s3 }}"></image>
-      <image class="abs" style="left: 43px; top: 471px; width: 17px; height: 17px;" src="{{ s4 }}"></image>
-      <!-- shooting star (position set by JS) -->
+      <image class="abs" style="left: 20px; top: 23px; width: 74px; height: 74px;" src="/common/art/moon.png"></image>
+      <image class="abs" style="left: 20px; top: 616px; width: 80px; height: 69px;" src="/common/art/constellation2.png"></image>
+      <image class="abs" style="left: 369px; top: 611px; width: 83px; height: 60px;" src="/common/art/constellation.png"></image>
+      <!-- twinkling stars (image swapped by JS) -->
+      <image class="abs" style="left: 96px; top: 80px; width: 20px; height: 20px;" src="{{ s0 }}"></image>
+      <image class="abs" style="left: 423px; top: 106px; width: 31px; height: 31px;" src="{{ s1 }}"></image>
+      <image class="abs" style="left: 18px; top: 370px; width: 23px; height: 23px;" src="{{ s2 }}"></image>
+      <image class="abs" style="left: 440px; top: 374px; width: 20px; height: 20px;" src="{{ s3 }}"></image>
+      <image class="abs" style="left: 380px; top: 40px; width: 17px; height: 17px;" src="{{ s4 }}"></image>
+      <!-- shooting stars (positions set by JS) -->
       <image class="abs meteor" show="{{ m0on }}" style="left: {{ m0x }}px; top: {{ m0y }}px;" src="/common/art/meteor_w.png"></image>
+      <image class="abs meteor" show="{{ m1on }}" style="left: {{ m1x }}px; top: {{ m1y }}px;" src="/common/art/meteor_y.png"></image>
 
-      <text class="row clock-m" style="top: 3px;">{{ clockText }}</text>
-      <text class="row label" style="top: 151px;">total earned</text>
-      <!-- font size shrinks automatically for long amounts -->
-      <text class="row money" style="top: 180px; font-size: {{ totalSize }}px;">{{ totalText }}</text>
-      <text class="row rate" style="top: 383px;">off shift · {{ rateText }} / hr</text>
-      <image class="abs" style="left: 114px; top: 486px; width: 251px; height: 77px;" src="/common/art/oval_y_176x54.png"></image>
-      <div class="tap2" style="left: 114px; top: 486px; width: 251px; height: 77px;" onclick="toggle">
+      <text class="row clock">{{ clockText }}</text>
+      <text class="row label">total earned</text>
+      <!-- the money keeps one baseline: the font size and the top move together -->
+      <image class="abs rule" style="left: {{ ruleLeft }}px; width: {{ ruleWide }}px;" src="/common/art/hl_224.png"></image>
+      <text class="row money" style="top: {{ totalTop }}px; font-size: {{ totalSize }}px;">{{ totalText }}</text>
+      <text class="row rate">off shift · {{ rateText }} / hr</text>
+
+      <image class="abs" style="left: 46px; top: 420px; width: 389px; height: 91px;" src="/common/art/btn_start.png"></image>
+      <div class="tap2" style="left: 46px; top: 420px; width: 389px; height: 91px;" onclick="toggle">
         <text class="btn-text yellow">start shift</text>
       </div>
     </div>
 
     <!-- ===== ON SHIFT ===== -->
     <div class="layer" if="{{ running }}">
-      <image class="abs" style="left: 80px; top: 339px; width: 320px; height: 20px;" src="/common/art/hl_224.png"></image>
-      <image class="abs" style="left: 26px; top: 460px; width: 23px; height: 23px;" src="{{ s0 }}"></image>
-      <image class="abs" style="left: 429px; top: 451px; width: 20px; height: 20px;" src="{{ s1 }}"></image>
+      <image class="abs" style="left: 18px; top: 370px; width: 23px; height: 23px;" src="{{ s0 }}"></image>
+      <image class="abs" style="left: 440px; top: 374px; width: 20px; height: 20px;" src="{{ s1 }}"></image>
       <!-- meteor shower in the top corners (positions set by JS) -->
       <image class="abs meteor" show="{{ m0on }}" style="left: {{ m0x }}px; top: {{ m0y }}px;" src="/common/art/meteor_w.png"></image>
       <image class="abs meteor" show="{{ m1on }}" style="left: {{ m1x }}px; top: {{ m1y }}px;" src="/common/art/meteor_y.png"></image>
       <image class="abs meteor" show="{{ m2on }}" style="left: {{ m2x }}px; top: {{ m2y }}px;" src="/common/art/meteor_w.png"></image>
 
-      <text class="row clock-l" style="top: 0px;">{{ clockText }}</text>
-      <text class="row elapsed {{ longShift ? 'warn' : '' }}" style="top: 131px;">{{ elapsedLine }}</text>
-      <text class="row money" style="top: 169px; font-size: {{ shiftSize }}px;">{{ shiftText }}</text>
+      <text class="row clock">{{ clockText }}</text>
+      <text class="row elapsed {{ longShift ? 'warn' : '' }}">{{ elapsedLine }}</text>
+      <image class="abs rule" style="left: {{ ruleLeft }}px; width: {{ ruleWide }}px;" src="/common/art/hl_224.png"></image>
+      <text class="row money" style="top: {{ shiftTop }}px; font-size: {{ shiftSize }}px;">{{ shiftText }}</text>
       <!-- "+$0.01" rises out of the yellow line every time you earn another cent -->
       <text class="row plus" show="{{ showPlus }}" style="top: {{ plusY }}px;">+ $0.01</text>
-      <text class="row total" style="top: 420px;">total {{ totalText }}</text>
-      <image class="abs" style="left: 114px; top: 489px; width: 251px; height: 77px;" src="/common/art/oval_w_176x54.png"></image>
-      <div class="tap2" style="left: 114px; top: 489px; width: 251px; height: 77px;" onclick="toggle">
+      <text class="row total">total {{ totalText }}</text>
+
+      <image class="abs" style="left: 65px; top: 420px; width: 351px; height: 91px;" src="/common/art/btn_clockout.png"></image>
+      <div class="tap2" style="left: 65px; top: 420px; width: 351px; height: 91px;" onclick="toggle">
         <text class="btn-text">clock out</text>
       </div>
     </div>
 
-    <!-- bottom navigation -->
+    <!-- bottom navigation (lifted clear of the bottom edge so it can be tapped) -->
     <div class="nav">
       <text class="nav-text" onclick="goHistory">history</text>
       <text class="nav-dot">·</text>
@@ -68,21 +73,41 @@ const OFF_STARS = [['y', 2200, 0, 14], ['w', 2600, 900, 22], ['w', 2400, 1400, 1
 const ON_STARS = [['y', 2200, 0, 16], ['w', 2600, 900, 14]]
 
 // Meteors (336-space coordinates; kept away from the text)
-const OFF_METEORS = [{ x: 310, y: 18, dx: -90, dy: 34, period: 4500, delay: 0, frac: 0.3 }]
+const OFF_METEORS = [
+  { x: 300, y: -14, dx: -66, dy: 52, period: 4500, delay: 0, frac: 0.3 },
+  { x: 130, y: 436, dx: -74, dy: 30, period: 5200, delay: 2600, frac: 0.28 }
+]
 const ON_METEORS = [
   { x: 316, y: -46, dx: -34, dy: 76, period: 3000, delay: 0, frac: 0.4 },
   { x: 54, y: -40, dx: -36, dy: 76, period: 3000, delay: 1000, frac: 0.4 },
   { x: 340, y: -30, dx: -36, dy: 74, period: 3000, delay: 2000, frac: 0.4 }
 ]
 
-const PLUS_TOP = 252     // where "+$0.01" starts (336-space), just under the money
+const PLUS_TOP = 250     // where "+$0.01" starts (336-space), just under the yellow line
 const PLUS_MS = 1600     // how long "+$0.01" stays
 
-// Pick a font size so long amounts still fit (336-space sizes)
-function fit(text, sizes) {
-  const n = text.length
-  const i = Math.min(Math.max(n - 6, 0), sizes.length - 1)
-  return Math.round(sizes[i] * anim.K)
+// One font size per text length, so even the longest amount fits the screen.
+// 336-space sizes; index 0 is a 5-character amount like "$0.00".
+const MONEY_SIZES = [138, 128, 108, 94, 82, 76, 70]
+// Width of the yellow highlighter for each of those sizes, already in design
+// units: it is the width of the widest amount of that length, so the stroke
+// always sits under the text instead of running past it.
+const RULE_WIDE = [389, 422, 434, 451, 446, 445, 440]
+
+// Caveat Brush draws its baseline 0.96 em below the top of the line box, so a
+// bigger font pushes the glyphs down. Every amount has to share one baseline
+// (the yellow line is fixed), so the top moves up as the size grows.
+const MONEY_BASE = 316   // design units: where the money's baseline sits
+const ASCENT = 0.96
+
+function moneyIndex(text) {
+  return Math.min(Math.max(text.length - 5, 0), MONEY_SIZES.length - 1)
+}
+function moneySize(i) {
+  return Math.round(MONEY_SIZES[i] * anim.K)
+}
+function moneyTop(size) {
+  return Math.round(MONEY_BASE - size * ASCENT)
 }
 
 export default {
@@ -105,10 +130,14 @@ export default {
     // text on screen
     clockText: '',
     totalText: '$0.00',
-    totalSize: 189,
+    totalSize: 197,
+    totalTop: 127,
     rateText: '$15',
     shiftText: '$0.00',
-    shiftSize: 189,
+    shiftSize: 197,
+    shiftTop: 127,
+    ruleLeft: 46,
+    ruleWide: 389,
     elapsedLine: ''
   },
 
@@ -151,11 +180,11 @@ export default {
       this['m' + i + 'y'] = m.y
     }
 
-    // "+$0.01" floats up 34px then hides
+    // "+$0.01" floats up then hides
     if (this.showPlus) {
       const k = (t - this.plusStart) / PLUS_MS
       if (k >= 1) this.showPlus = false
-      else this.plusY = Math.round((PLUS_TOP - 24 * k) * anim.K)
+      else this.plusY = Math.round((PLUS_TOP - 28 * k) * anim.K)
     }
 
     if (t - this.lastData >= 1000) this.refresh()
@@ -172,11 +201,23 @@ export default {
 
     this.running = s.running
     this.clockText = store.clockNow()
-    this.totalText = store.money(store.totalPay(s) + live)
-    this.totalSize = fit(this.totalText, [132, 114, 100, 88, 80])    // $9.54 .. $12,345.67
+    // moneyBig drops the cents past $1,000 so the figure can stay big
+    this.totalText = store.moneyBig(store.totalPay(s) + live)
+    this.shiftText = store.moneyBig(live)
     this.rateText = store.money(s.wage).replace('.00', '')
-    this.shiftText = store.money(live)
-    this.shiftSize = fit(this.shiftText, [132, 114, 100, 88])         // $80.25 .. $1,234.56
+
+    const ti = moneyIndex(this.totalText)
+    this.totalSize = moneySize(ti)
+    this.totalTop = moneyTop(this.totalSize)
+    const si = moneyIndex(this.shiftText)
+    this.shiftSize = moneySize(si)
+    this.shiftTop = moneyTop(this.shiftSize)
+
+    // the highlighter matches whichever figure this screen is showing
+    const ri = this.running ? si : ti
+    this.ruleWide = RULE_WIDE[ri]
+    this.ruleLeft = Math.round((480 - this.ruleWide) / 2)
+
     this.longShift = s.running && ms > store.LONG_SHIFT_MS
     this.elapsedLine = (this.longShift ? 'forgot? · ' : 'on shift · ') + store.elapsed(ms)
 
@@ -225,10 +266,10 @@ export default {
 
 <style>
 @font-face {
-  font-family: Caveat;
-  src: url('/common/fonts/Caveat.ttf');
+  font-family: CaveatBrush;
+  src: url('/common/fonts/CaveatBrush.ttf');
 }
-text { font-family: Caveat; color: #ffffff; }
+text { font-family: CaveatBrush; color: #ffffff; }
 
 .page { width: 480px; height: 686px; background-color: #000000; }
 .bg { width: 480px; height: 686px; }
@@ -238,35 +279,32 @@ text { font-family: Caveat; color: #ffffff; }
 
 /* full-width centered text line */
 .row { position: absolute; left: 0px; width: 480px; text-align: center; }
-.clock-m { font-size: 114px; font-weight: bold; }
-.clock-l { font-size: 154px; font-weight: bold; }
-.money { font-weight: bold; }
-.label { font-size: 49px; color: #9a9a9a; }
-.rate { font-size: 44px; color: #888888; }
-.elapsed { font-size: 57px; color: #aaaaaa; }
-.total { font-size: 54px; color: #999999; }
+.clock { top: 0px; font-size: 100px; }
+.label { top: 118px; font-size: 46px; color: #9a9a9a; }
+.money { /* top and font-size are set in JS so the baseline never moves */ }
+.rule { top: 346px; height: 20px; }
+.rate { top: 362px; font-size: 46px; color: #888888; }
+.elapsed { top: 118px; font-size: 46px; color: #aaaaaa; }
+.total { top: 366px; font-size: 46px; color: #999999; }
 .warn { color: #ff9f0a; }
-.plus { font-size: 43px; color: #ffe066; }
+.plus { font-size: 40px; color: #ffe066; }
 .yellow { color: #ffe066; }
 
-/* invisible tap area sitting on top of a drawn oval */
-.tap { position: absolute; justify-content: center; align-items: center; }
-.btn-text { font-size: 63px; }
+/* invisible tap area laid over a hand-drawn box */
+.tap2 { position: absolute; justify-content: center; align-items: center; }
+.btn-text { font-size: 86px; }
 
 .nav {
   position: absolute;
   left: 0px;
-  top: 566px;
+  top: 520px;
   width: 480px;
-  height: 94px;
+  height: 100px;
   flex-direction: row;
   justify-content: center;
   align-items: center;
 }
 /* tall padding = bigger tap area */
-.nav-text { font-size: 51px; color: #999999; padding: 20px 26px; }
-.nav-dot { font-size: 51px; color: #555555; }
-
-/* invisible tap area laid over a hand-drawn image */
-.tap2 { position: absolute; justify-content: center; align-items: center; }
+.nav-text { font-size: 66px; color: #999999; padding: 16px 30px; }
+.nav-dot { font-size: 66px; color: #555555; }
 </style>

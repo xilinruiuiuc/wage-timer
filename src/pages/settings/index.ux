@@ -2,7 +2,7 @@
   <stack class="page">
     <image class="bg" src="/common/art/bg_plain.png"></image>
     <image class="abs" style="left: 49px; top: 129px; width: 23px; height: 23px;" src="{{ s0 }}"></image>
-    <image class="abs" style="left: 431px; top: 509px; width: 20px; height: 20px;" src="{{ s1 }}"></image>
+    <image class="abs" style="left: 446px; top: 636px; width: 20px; height: 20px;" src="{{ s1 }}"></image>
 
     <text class="row clock" style="top: 3px;">{{ clockText }}</text>
     <text class="row label" style="top: 151px;">hourly wage</text>
@@ -21,9 +21,9 @@
     <image class="abs" style="left: 120px; top: 353px; width: 240px; height: 20px;" src="/common/art/hl_168.png"></image>
     <text class="row note" style="top: 446px;">only changes new shifts</text>
 
-    <image class="abs" style="left: 71px; top: 543px; width: 337px; height: 69px;" src="/common/art/oval_r_236x48.png"></image>
+    <image class="abs" style="left: 15px; top: 523px; width: 450px; height: 91px;" src="/common/art/btn_erase.png"></image>
       <!-- erase: tap once to arm, tap again within 3 s to erase -->
-      <div class="tap2" style="left: 71px; top: 543px; width: 337px; height: 69px;" onclick="tapErase">
+      <div class="tap2" style="left: 15px; top: 523px; width: 450px; height: 91px;" onclick="tapErase">
       <text class="erase">{{ eraseArmed ? 'tap again to erase' : 'erase all shifts' }}</text>
     </div>
   </stack>
@@ -111,6 +111,10 @@ export default {
 
 <style>
 @font-face {
+  font-family: CaveatBrush;
+  src: url('/common/fonts/CaveatBrush.ttf');
+}
+@font-face {
   font-family: Caveat;
   src: url('/common/fonts/Caveat.ttf');
 }
@@ -125,7 +129,7 @@ text { font-family: Caveat; color: #ffffff; }
 .label { font-size: 49px; color: #9a9a9a; }
 .wage { font-size: 120px; font-weight: bold; }
 .note { font-size: 39px; color: #888888; }
-.erase { font-size: 46px; color: #ff7a7a; }
+.erase { font-family: CaveatBrush; font-size: 62px; color: #ff7a7a; }
 
 /* invisible 60x60 tap area over the drawn -/+ circles */
 .tap { position: absolute; width: 86px; height: 86px; }

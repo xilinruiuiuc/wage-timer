@@ -24,8 +24,8 @@
     </div>
     <text class="row note" style="top: 477px;">change it later in settings</text>
 
-    <image class="abs" style="left: 120px; top: 551px; width: 240px; height: 74px;" src="/common/art/oval_y_168x52.png"></image>
-      <div class="tap2" style="left: 120px; top: 551px; width: 240px; height: 74px;" onclick="finish">
+    <image class="abs" style="left: 93px; top: 528px; width: 294px; height: 91px;" src="/common/art/btn_go.png"></image>
+      <div class="tap2" style="left: 93px; top: 528px; width: 294px; height: 91px;" onclick="finish">
       <text class="go-text">let's go</text>
     </div>
   </stack>
@@ -92,6 +92,10 @@ export default {
 
 <style>
 @font-face {
+  font-family: CaveatBrush;
+  src: url('/common/fonts/CaveatBrush.ttf');
+}
+@font-face {
   font-family: Caveat;
   src: url('/common/fonts/Caveat.ttf');
 }
@@ -131,7 +135,7 @@ text { font-family: Caveat; color: #ffffff; }
   justify-content: center;
   align-items: center;
 }
-.go-text { font-size: 63px; color: #ffe066; }
+.go-text { font-family: CaveatBrush; font-size: 80px; color: #ffe066; }
 
 /* invisible tap area laid over a hand-drawn image */
 .tap2 { position: absolute; justify-content: center; align-items: center; }
