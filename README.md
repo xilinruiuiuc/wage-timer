@@ -9,7 +9,7 @@ Built as a Xiaomi Vela quick app (`.rpk`) in JavaScript.
 
 <p align="center"><img src="docs/screens/on-shift.gif" width="310" alt="On shift: pay ticking up with a meteor shower"></p>
 
-> The clickable browser demo at [xilinruiuiuc.github.io/wage-timer](https://xilinruiuiuc.github.io/wage-timer/) still shows the earlier (v3) design. The screenshots here are the current v4 look.
+**▶ [Try the live demo in your browser](https://xilinruiuiuc.github.io/wage-timer/)**: a clickable replica of the app running on a virtual band.
 
 ## Features
 
@@ -73,8 +73,8 @@ src/
     setup/             first-run wage picker
 tools/gen_images.py    draws the PNGs in src/common/art from SVG
 docs/
-  index.html           browser demo (served by GitHub Pages, v3 look)
-  art/                 copy of the older art used by the demo
+  index.html           browser demo (served by GitHub Pages)
+  art/                 copy of the app's art used by the demo
   screens/             screenshots and GIF for this README
 ```
 

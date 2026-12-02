@@ -4,39 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wage Timer ✦ live demo</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; min-height: 100vh; background: #0d0d10; color: #ddd;
          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
          display: flex; flex-direction: column; align-items: center; }
-  h1 { font-family: 'Caveat', cursive; font-size: 44px; margin: 28px 0 0; color: #fff; }
-  .sub { color: #999; margin: 4px 0 24px; font-size: 15px; text-align: center; padding: 0 16px; }
+  h1 { font-family: 'Caveat Brush', cursive; font-weight: normal; font-size: 48px; margin: 28px 0 0; color: #fff; }
+  .sub { color: #999; margin: 4px 0 24px; font-size: 15px; text-align: center; padding: 0 16px; max-width: 560px; }
   .wrap { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; align-items: flex-start; padding: 0 16px 40px; }
   .band { background: linear-gradient(#e8d9d3, #d9c3bb); padding: 14px; border-radius: 58px; }
   .bezel { background: #111; padding: 12px; border-radius: 46px; }
-  #scr { width: 336px; height: 480px; border-radius: 36px; overflow: hidden; position: relative;
-         background: #000; font-family: 'Caveat', cursive; color: #fff; user-select: none; }
-  #scr img { position: absolute; image-rendering: auto; }
-  .r { position: absolute; left: 0; width: 336px; text-align: center; line-height: 1.15; white-space: nowrap; }
+  /* The screen is 336x480 real pixels. The layout inside is written in the
+     app's 480-wide design units (same numbers as the .ux files), so it is
+     scaled by 336/480 = 0.7. Art is drawn at its real size, like on the band. */
+  #scr { width: 336px; height: 480px; border-radius: 36px; overflow: hidden; position: relative; background: #000; }
+  #in { width: 480px; height: 686px; transform: scale(0.7); transform-origin: 0 0; position: absolute; left: 0; top: 0;
+        font-family: 'Caveat Brush', cursive; font-weight: normal; color: #fff; user-select: none; }
+  #in img { position: absolute; image-rendering: auto; }
+  .r { position: absolute; left: 0; width: 480px; text-align: center; line-height: 1.26; white-space: nowrap; }
   .a { position: absolute; }
-  .tp { position: absolute; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .tp { position: absolute; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1.26; white-space: nowrap; }
   .ctl { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
   .ctl .lab { font-size: 12px; color: #888; margin-top: 8px; text-transform: uppercase; letter-spacing: .06em; }
   .ctl button { text-align: left; background: #1b1b20; color: #eee; border: 1px solid #333; border-radius: 8px;
                 padding: 8px 12px; font-size: 14px; cursor: pointer; }
   .ctl button:hover { background: #26262d; }
   .note { font-size: 12px; color: #777; max-width: 230px; line-height: 1.5; }
-  .lst { position: absolute; left: 14px; top: 146px; width: 308px; height: 330px; overflow-y: auto; scrollbar-width: none; }
-  .it { height: 84px; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid #222; cursor: pointer; }
+  .lst { position: absolute; left: 20px; top: 209px; width: 440px; height: 477px; overflow-y: auto; scrollbar-width: none; }
+  .it { height: 120px; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid #222; cursor: pointer; line-height: 1.26; }
   a { color: #ffe066; }
 </style>
 </head>
 <body>
 <h1>Wage Timer ✦</h1>
-<div class="sub">A starry shift-pay tracker for the Xiaomi Smart Band 9 Pro. This is a browser replica of the real app you can click through.</div>
+<div class="sub">A starry shift-pay tracker for the Xiaomi Smart Band 9 Pro. This is a browser replica of the real app (v4) that you can click through.</div>
 <div class="wrap">
-  <div class="band"><div class="bezel"><div id="scr"></div></div></div>
+  <div class="band"><div class="bezel"><div id="scr"><div id="in"></div></div></div></div>
   <div class="ctl">
     <div class="lab">Jump to a screen</div>
     <button onclick="demo.show('setup')">First launch (setup)</button>
@@ -49,7 +53,8 @@
     <button onclick="demo.back()">← Swipe back</button>
     <button id="spd" onclick="demo.cycleSpeed()">Speed ×1</button>
     <button onclick="demo.longShift()">Forgot to clock out (13 h)</button>
-    <div class="note">Tap the buttons on the band itself too: start shift, clock out, −/+, history, settings. Delete and erase ask for a second tap.</div>
+    <button onclick="demo.bigTotal()">Show a four-figure total</button>
+    <div class="note">Tap the buttons on the band itself too: start shift, clock out, −/+, history, settings. Delete and erase ask for a second tap. Past $1,000 the cents are dropped so the number can stay big.</div>
     <div class="note"><a href="https://github.com/xilinruiuiuc/wage-timer">Source on GitHub</a></div>
   </div>
 </div>
@@ -59,9 +64,11 @@ const H = 3600e3, pad = n => n < 10 ? '0' + n : '' + n;
 let speed = 1, vt = Date.now(), last = Date.now();
 const now = () => vt;
 const money = x => '$' + x.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// same, but no cents from $1,000 up
+const moneyBig = x => x < 1000 ? money(x) : '$' + String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const pay = s => Math.max(0, s.end - s.start) / H * s.wage;
 const day0 = Date.now();
-let S = { setupDone: true, wage: 15.5, running: true, startTs: day0 - 5 * H - 21 * 60000, shifts: [
+let S = { setupDone: true, wage: 15.5, running: true, startTs: day0 - 3 * H - 6 * 60000 - 42000, shifts: [
   { start: day0 - 3 * 86400e3 - 8 * H, end: day0 - 3 * 86400e3, wage: 15.5 },
   { start: day0 - 2 * 86400e3 - 6.5 * H, end: day0 - 2 * 86400e3, wage: 15.5 },
   { start: day0 - 86400e3 - 7 * H, end: day0 - 86400e3 - 0.5 * H, wage: 15.5 }] };
@@ -72,107 +79,126 @@ const clockNow = () => { const d = new Date(); return (d.getHours() % 12 || 12) 
 const clk = t => { const d = new Date(t); let h = d.getHours(), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + ap; };
 const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const day = t => { const d = new Date(t); return M[d.getMonth()] + ' ' + d.getDate(); };
-const fit = (t, a) => a[Math.min(Math.max(t.length - 6, 0), a.length - 1)];
+
+// ---------- sizes, same numbers as src/pages/index/index.ux ----------
+const K = 480 / 336;
+const MONEY_SIZES = [138, 128, 108, 94, 82, 76, 70];          // 336-space, by text length
+const RULE_WIDE = [389, 422, 434, 451, 446, 445, 440];       // highlighter width, design units
+const MONEY_BASE = 316, ASC = 0.96;                           // every amount sits on one baseline
+const midx = t => Math.min(Math.max(t.length - 5, 0), MONEY_SIZES.length - 1);
+const moneySize = i => Math.round(MONEY_SIZES[i] * K);
+const moneyTop = size => Math.round(MONEY_BASE - size * ASC);
+const PAY_SIZES = [124, 110, 96, 86, 76];                     // fix page
+const paySize = t => Math.round(PAY_SIZES[Math.min(Math.max(t.length - 5, 0), PAY_SIZES.length - 1)] * K);
+const PLUS_TOP = 250, PLUS_MS = 1600;
 
 // ---------- animation, same rules as src/common/anim.js ----------
 function starSrc(c, t, p, d, size) { const v = .5 - .5 * Math.cos(2 * Math.PI * (((t + d) % p) / p)); return `art/star_${c}${v < .34 ? 0 : v < .67 ? 1 : 2}_${size}.png`; }
-function meteor(t, m) { const q = ((t + m.p - (m.d % m.p)) % m.p) / m.p; if (q > m.f) return null; const k = q / m.f; return [m.x + m.dx * k, m.y + m.dy * k]; }
+function meteor(t, m) { const q = ((t + m.p - (m.d % m.p)) % m.p) / m.p; if (q > m.f) return null; const k = q / m.f; return [Math.round((m.x + m.dx * k) * K), Math.round((m.y + m.dy * k) * K)]; }
 
-// layout in 336x480 screen pixels (taken from the .ux files)
+// [left, top, drawn size, colour, period, delay, file size]  (design units, from the .ux files)
 const STARS = {
-  off: [[84,86,14,'y',2200,0],[280,82,22,'w',2600,900],[16,212,16,'w',2400,1400],[306,236,14,'y',2200,1800],[30,330,12,'w',2800,400]],
-  on: [[18,322,16,'y',2200,0],[300,316,14,'w',2600,900]],
-  fix: [[18,150,14,'w',2400,0],[304,150,14,'y',2200,800]],
-  history: [[296,74,16,'y',2200,0]],
-  settings: [[34,90,16,'y',2200,0],[302,356,14,'w',2600,900]],
-  setup: [[286,82,18,'y',2200,0],[30,96,14,'w',2600,900]] };
+  off: [[96,80,20,'y',2200,0,14],[423,106,31,'w',2600,900,22],[18,370,23,'w',2400,1400,16],[440,374,20,'y',2200,1800,14],[380,40,17,'w',2800,400,12]],
+  on: [[18,370,23,'y',2200,0,16],[440,374,20,'w',2600,900,14]],
+  fix: [[26,214,20,'w',2400,0,14],[434,214,20,'y',2200,800,14]],
+  history: [[423,106,23,'y',2200,0,16]],
+  settings: [[49,129,23,'y',2200,0,16],[446,636,20,'w',2600,900,14]],
+  setup: [[409,117,26,'y',2200,0,18],[43,137,20,'w',2600,900,14]] };
 const METEORS = {
-  off: [{x:310,y:18,dx:-90,dy:34,p:4500,d:0,f:.3,c:'w'}],
+  off: [{x:300,y:-14,dx:-66,dy:52,p:4500,d:0,f:.3,c:'w'},{x:130,y:436,dx:-74,dy:30,p:5200,d:2600,f:.28,c:'y'}],
   on: [{x:316,y:-46,dx:-34,dy:76,p:3000,d:0,f:.4,c:'w'},{x:54,y:-40,dx:-36,dy:76,p:3000,d:1000,f:.4,c:'y'},{x:340,y:-30,dx:-36,dy:74,p:3000,d:2000,f:.4,c:'w'}] };
 
-let stack = ['on'], kind = '', step = 1, editIdx = -1, isNew = 0, armed = 0, eraseArmed = 0;
+let stack = ['home'], kind = '', step = 1, editIdx = -1, isNew = 0, armed = 0, eraseArmed = 0;
 let plusStart = 0, showPlus = false, lastCents = -1, lastData = 0;
 const $ = id => document.getElementById(id);
 const T = (top, size, html, extra = '') => `<div class="r" style="top:${top}px;font-size:${size}px;${extra}">${html}</div>`;
 const IMG = (x, y, w, h, src, id = '') => `<img ${id ? `id="${id}"` : ''} src="art/${src}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`;
 const TAP = (x, y, w, h, fn, inner = '') => `<div class="tp" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" onclick="${fn}">${inner}</div>`;
-const NAV = `<div class="a" style="left:0;top:396px;width:336px;height:66px;display:flex;justify-content:center;align-items:center;font-size:36px">
-  <span style="color:#999;padding:10px 18px;cursor:pointer" onclick="demo.go('history')">history</span><span style="color:#555">·</span>
-  <span style="color:#999;padding:10px 18px;cursor:pointer" onclick="demo.go('settings')">settings</span></div>`;
-const CHIPS = (top, fn, size) => `<div class="a" style="left:0;top:${top}px;width:336px;display:flex;justify-content:center;font-size:${size}px;color:#bbb">
-  <span style="padding:0 24px;cursor:pointer" onclick="${fn}(-.25)">- 25¢</span><span style="padding:0 24px;cursor:pointer" onclick="${fn}(.25)">+ 25¢</span></div>`;
+const BTN = (img, x, y, w, h, fn, size, color, label, id = '') => IMG(x, y, w, h, img) + TAP(x, y, w, h, fn, `<span ${id ? `id="${id}"` : ''} style="font-size:${size}px;color:${color}">${label}</span>`);
+// bottom navigation, lifted clear of the band's bottom gesture strip
+const NAV = `<div class="a" style="left:0;top:520px;width:480px;height:100px;display:flex;justify-content:center;align-items:center;font-size:66px;line-height:1.26">
+  <span style="color:#999;padding:16px 30px;cursor:pointer" onclick="demo.go('history')">history</span><span style="color:#555">·</span>
+  <span style="color:#999;padding:16px 30px;cursor:pointer" onclick="demo.go('settings')">settings</span></div>`;
+const CHIPS = (top, fn, size, padX, h) => `<div class="a" style="left:0;top:${top}px;width:480px;height:${h}px;display:flex;justify-content:center;font-size:${size}px;line-height:1.26;color:#bbb">
+  <span style="padding:0 ${padX}px;cursor:pointer" onclick="${fn}(-.25)">- 25¢</span><span style="padding:0 ${padX}px;cursor:pointer" onclick="${fn}(.25)">+ 25¢</span></div>`;
 
 function screenKind() { const p = stack[stack.length - 1]; return p === 'home' ? (S.running ? 'on' : 'off') : p; }
 function render() {
-  const p = stack[stack.length - 1]; let h = IMG(0, 0, 336, 480, 'bg_plain.png');
-  if (p === 'home' || p === 'on' || p === 'off') { stack[stack.length - 1] = 'home'; }
+  let h = IMG(0, 0, 480, 686, 'bg_plain.png');
   kind = screenKind();
   if (kind === 'setup') {
-    h += T(2, 56, '<b id="c"></b>') + T(76, 44, 'hi there', 'color:#ffe066') + T(126, 32, "what's your hourly pay?", 'color:#aaa')
-      + T(182, 84, '<b id="wg"></b>') + IMG(4, 206, 56, 56, 'circ_m_56.png') + IMG(276, 206, 56, 56, 'circ_p_56.png')
-      + TAP(4, 206, 56, 56, 'demo.wage(-1)') + TAP(276, 206, 56, 56, 'demo.wage(1)') + IMG(84, 269, 168, 14, 'hl_168.png')
-      + CHIPS(284, 'demo.wage', 34) + T(334, 26, 'change it later in settings', 'color:#888')
-      + IMG(84, 386, 168, 52, 'oval_y_168x52.png') + TAP(84, 386, 168, 52, 'demo.finish()', '<span style="font-size:44px;color:#ffe066">let\'s go</span>');
+    h += T(3, 80, '<span id="c"></span>') + T(109, 63, 'hi there', 'color:#ffe066') + T(180, 46, "what's your hourly pay?", 'color:#aaa')
+      + T(260, 120, '<span id="wg"></span>') + IMG(6, 294, 80, 80, 'circ_m_56.png') + IMG(394, 294, 80, 80, 'circ_p_56.png')
+      + TAP(6, 294, 80, 80, 'demo.wage(-1)') + TAP(394, 294, 80, 80, 'demo.wage(1)') + IMG(120, 384, 240, 20, 'hl_168.png')
+      + CHIPS(406, 'demo.wage', 49, 34, 66) + T(477, 37, 'change it later in settings', 'color:#888')
+      + BTN('btn_go.png', 93, 528, 294, 91, 'demo.finish()', 80, '#ffe066', "let's go");
   } else if (kind === 'off') {
-    h += IMG(16, 72, 52, 52, 'moon.png') + IMG(258, 300, 58, 42, 'constellation.png') + IMG(60, 249, 216, 14, 'hl_216.png')
-      + T(2, 80, '<b id="c"></b>') + T(106, 34, 'total earned', 'color:#9a9a9a') + T(126, 132, '<b id="tot"></b>')
-      + T(268, 31, '<span id="rt"></span>', 'color:#888') + IMG(80, 340, 176, 54, 'oval_y_176x54.png')
-      + TAP(80, 340, 176, 54, 'demo.toggle()', '<span style="font-size:44px;color:#ffe066">start shift</span>') + NAV;
+    h += IMG(20, 23, 74, 74, 'moon.png') + IMG(20, 616, 80, 69, 'constellation2.png') + IMG(369, 611, 83, 60, 'constellation.png')
+      + IMG(0, 346, 389, 20, 'hl_224.png', 'rule')
+      + T(0, 100, '<span id="c"></span>') + T(118, 46, 'total earned', 'color:#9a9a9a') + T(0, 138, '<span id="tot"></span>')
+      + T(362, 46, '<span id="rt"></span>', 'color:#888')
+      + BTN('btn_start.png', 46, 420, 389, 91, 'demo.toggle()', 86, '#ffe066', 'start shift') + NAV;
   } else if (kind === 'on') {
-    h += IMG(56, 237, 224, 14, 'hl_224.png') + T(0, 108, '<b id="c"></b>') + T(92, 40, '<span id="eln"></span>', 'color:#aaa')
-      + T(118, 132, '<b id="sh"></b>') + T(252, 30, '<span id="pl"></span>', 'color:#ffe066') + T(294, 38, '<span id="tot2"></span>', 'color:#999')
-      + IMG(80, 342, 176, 54, 'oval_w_176x54.png') + TAP(80, 342, 176, 54, 'demo.toggle()', '<span style="font-size:44px">clock out</span>') + NAV;
+    h += IMG(0, 346, 389, 20, 'hl_224.png', 'rule')
+      + T(0, 100, '<span id="c"></span>') + T(118, 46, '<span id="eln"></span>', 'color:#aaa') + T(0, 138, '<span id="sh"></span>')
+      + T(250, 40, '<span id="pl"></span>', 'color:#ffe066') + T(366, 46, '<span id="tot2"></span>', 'color:#999')
+      + BTN('btn_clockout.png', 65, 420, 351, 91, 'demo.toggle()', 86, '#fff', 'clock out') + NAV;
   } else if (kind === 'fix') {
-    h += T(0, 70, '<b id="c"></b>') + T(64, 30, '<span id="ti"></span>', 'color:#ff9f0a') + T(68, 124, '<b id="py"></b>')
-      + T(182, 26, '<span id="inf"></span>', 'color:#999')
-      + T(216, 20, 'start', 'color:#999') + T(234, 32, '<span id="st"></span>') + T(278, 20, 'end', 'color:#999') + T(296, 32, '<span id="en"></span>')
-      + IMG(8, 230, 48, 48, 'circ_m_48.png') + IMG(280, 230, 48, 48, 'circ_p_48.png') + IMG(8, 294, 48, 48, 'circ_m_48.png') + IMG(280, 294, 48, 48, 'circ_p_48.png')
-      + TAP(8, 230, 48, 48, "demo.adj('s',-1)") + TAP(280, 230, 48, 48, "demo.adj('s',1)") + TAP(8, 294, 48, 48, "demo.adj('e',-1)") + TAP(280, 294, 48, 48, "demo.adj('e',1)")
-      + `<div class="a" id="chips" style="left:0;top:344px;width:336px;display:flex;justify-content:center;font-size:30px"></div>`
-      + IMG(90, 390, 156, 48, 'oval_y_156x48.png') + TAP(90, 390, 156, 48, 'demo.back()', '<span style="font-size:36px;color:#ffe066">looks good</span>')
-      + TAP(42, 438, 252, 40, 'demo.tapDelete()', '<span id="del" style="font-size:32px;color:#999">delete this shift</span>');
+    h += T(0, 100, '<span id="c"></span>') + T(91, 43, '<span id="ti"></span>', 'color:#ff9f0a') + T(97, 177, '<span id="py"></span>')
+      + T(260, 37, '<span id="inf"></span>', 'color:#999')
+      + T(309, 29, 'start', 'color:#999') + T(334, 46, '<span id="st"></span>') + T(385, 29, 'end', 'color:#999') + T(411, 46, '<span id="en"></span>')
+      + IMG(11, 329, 69, 69, 'circ_m_48.png') + IMG(400, 329, 69, 69, 'circ_p_48.png') + IMG(11, 408, 69, 69, 'circ_m_48.png') + IMG(400, 408, 69, 69, 'circ_p_48.png')
+      + TAP(11, 329, 69, 69, "demo.adj('s',-1)") + TAP(400, 329, 69, 69, "demo.adj('s',1)") + TAP(11, 408, 69, 69, "demo.adj('e',-1)") + TAP(400, 408, 69, 69, "demo.adj('e',1)")
+      + `<div class="a" id="chips" style="left:0;top:474px;width:480px;height:54px;display:flex;justify-content:center;font-size:43px;line-height:1.26"></div>`
+      + BTN('btn_good.png', 53, 530, 374, 84, 'demo.back()', 72, '#ffe066', 'looks good')
+      + TAP(60, 622, 360, 56, 'demo.tapDelete()', '<span id="del" style="font-size:46px;color:#999">delete this shift</span>');
   } else if (kind === 'history') {
     const rows = S.shifts.map((x, i) => [x, i]).reverse();
-    h += T(2, 54, '<b id="c"></b>') + T(64, 32, 'history', 'color:#9a9a9a') + T(98, 34, S.shifts.length + ' shifts · ' + money(total()), 'color:#ffe066')
-      + (rows.length ? `<div class="lst">` + rows.map(([x, i]) => `<div class="it" onclick="demo.edit(${i},0)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:32px">${day(x.start)}</span><b style="font-size:36px">${money(pay(x))}</b></div><div style="font-size:23px;color:#999">${clk(x.start)} - ${clk(x.end)} · ${hm(x.end - x.start)}</div></div>`).join('') + '</div>'
-        : T(230, 32, 'no shifts yet', 'color:#777'));
+    h += T(3, 77, '<span id="c"></span>') + T(91, 46, 'history', 'color:#9a9a9a') + T(140, 49, S.shifts.length + ' shifts · ' + money(total()), 'color:#ffe066')
+      + (rows.length ? `<div class="lst">` + rows.map(([x, i]) => `<div class="it" onclick="demo.edit(${i},0)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:46px">${day(x.start)}</span><span style="font-size:51px">${money(pay(x))}</span></div><div style="font-size:33px;color:#999">${clk(x.start)} - ${clk(x.end)} · ${hm(x.end - x.start)}</div></div>`).join('') + '</div>'
+        : T(329, 46, 'no shifts yet', 'color:#777'));
   } else if (kind === 'settings') {
-    h += T(2, 56, '<b id="c"></b>') + T(106, 34, 'hourly wage', 'color:#9a9a9a') + T(160, 84, '<b id="wg"></b>')
-      + IMG(4, 184, 56, 56, 'circ_m_56.png') + IMG(276, 184, 56, 56, 'circ_p_56.png') + TAP(4, 184, 56, 56, 'demo.wage(-1,1)') + TAP(276, 184, 56, 56, 'demo.wage(1,1)')
-      + IMG(84, 247, 168, 14, 'hl_168.png') + CHIPS(262, 'demo.wageS', 34) + T(312, 27, 'only changes new shifts', 'color:#888')
-      + IMG(50, 380, 236, 48, 'oval_r_236x48.png') + TAP(50, 380, 236, 48, 'demo.tapErase()', '<span id="er" style="font-size:34px;color:#ff7a7a">erase all shifts</span>');
+    h += T(3, 80, '<span id="c"></span>') + T(151, 49, 'hourly wage', 'color:#9a9a9a') + T(229, 120, '<span id="wg"></span>')
+      + IMG(6, 263, 80, 80, 'circ_m_56.png') + IMG(394, 263, 80, 80, 'circ_p_56.png') + TAP(6, 263, 80, 80, 'demo.wage(-1,1)') + TAP(394, 263, 80, 80, 'demo.wage(1,1)')
+      + CHIPS(374, 'demo.wageS', 49, 34, 66) + IMG(120, 353, 240, 20, 'hl_168.png') + T(446, 39, 'only changes new shifts', 'color:#888')
+      + BTN('btn_erase.png', 15, 523, 450, 91, 'demo.tapErase()', 62, '#ff7a7a', 'erase all shifts', 'er');
   }
   h += (STARS[kind] || []).map((s, i) => `<img id="s${i}" style="left:${s[0]}px;top:${s[1]}px;width:${s[2]}px;height:${s[2]}px" src="">`).join('');
-  h += (METEORS[kind] || []).map((m, i) => `<img id="m${i}" src="art/meteor_${m.c}.png" style="display:none;width:46px;height:50px">`).join('');
-  h += '<div id="toast" class="r" style="top:210px;display:none"><span style="background:#333;border-radius:16px;padding:6px 14px;font-family:sans-serif;font-size:15px"></span></div>';
-  $('scr').innerHTML = h; lastData = 0; update();
+  h += (METEORS[kind] || []).map((m, i) => `<img id="m${i}" src="art/meteor_${m.c}.png" style="display:none;width:66px;height:71px">`).join('');
+  h += '<div id="toast" class="r" style="top:300px;display:none"><span style="background:#333;border-radius:22px;padding:8px 20px;font-family:sans-serif;font-size:22px"></span></div>';
+  $('in').innerHTML = h; lastData = 0; update();
 }
 function toast(m) { const t = $('toast'); if (!t) return; t.firstChild.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 1600); }
+// the amount keeps one baseline: size and top move together, and the highlighter matches its width
+function setMoney(id, text) {
+  const e = $(id), i = midx(text), size = moneySize(i), box = e.parentNode;
+  e.textContent = text; box.style.fontSize = size + 'px'; box.style.top = moneyTop(size) + 'px';
+  const r = $('rule'); if (r) { r.style.width = RULE_WIDE[i] + 'px'; r.style.left = Math.round((480 - RULE_WIDE[i]) / 2) + 'px'; }
+}
 function update() {
   const t = Date.now();
   if ($('c')) $('c').textContent = clockNow();
-  (STARS[kind] || []).forEach((s, i) => { const e = $('s' + i); const src = starSrc(s[3], t, s[4], s[5], s[2]); if (e && e.getAttribute('src') !== src) e.setAttribute('src', src); });
+  (STARS[kind] || []).forEach((s, i) => { const e = $('s' + i); const src = starSrc(s[3], t, s[4], s[5], s[6]); if (e && e.getAttribute('src') !== src) e.setAttribute('src', src); });
   (METEORS[kind] || []).forEach((m, i) => { const e = $('m' + i); if (!e) return; const p = meteor(t, m); if (!p) { e.style.display = 'none'; return; } e.style.display = 'block'; e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; });
   if ($('wg')) $('wg').textContent = money(S.wage);
-  if (kind === 'off') { const tt = money(total()); $('tot').textContent = tt; $('tot').parentNode.style.fontSize = fit(tt, [132, 114, 100, 88, 80]) + 'px'; $('rt').textContent = 'off shift · ' + money(S.wage).replace('.00', '') + ' / hr'; }
+  if (kind === 'off') { setMoney('tot', moneyBig(total())); $('rt').textContent = 'off shift · ' + money(S.wage).replace('.00', '') + ' / hr'; }
   if (kind === 'on') {
     const ms = Math.max(0, now() - S.startTs), live = ms / H * S.wage, pl = $('pl');
-    if (showPlus) { const k = (t - plusStart) / 1600; if (k >= 1) { showPlus = false; pl.textContent = ''; } else { pl.textContent = '+ $0.01'; pl.parentNode.style.top = (252 - 24 * k) + 'px'; } }
+    if (showPlus) { const k = (t - plusStart) / PLUS_MS; if (k >= 1) { showPlus = false; pl.textContent = ''; } else { pl.textContent = '+ $0.01'; pl.parentNode.style.top = Math.round((PLUS_TOP - 28 * k) * K) + 'px'; } }
     if (t - lastData >= 1000) {
-      lastData = t; const sm = money(live);
-      $('sh').textContent = sm; $('sh').parentNode.style.fontSize = fit(sm, [132, 114, 100, 88]) + 'px';
-      $('tot2').textContent = 'total ' + money(total() + live);
-      const lg = ms > 12 * H; $('eln').textContent = (lg ? 'forgot? · ' : 'on shift · ') + elapsed(ms); $('eln').style.color = lg ? '#ff9f0a' : '#aaa';
+      lastData = t; setMoney('sh', moneyBig(live));
+      $('tot2').textContent = 'total ' + moneyBig(total() + live);
+      const lg = ms > 12 * H; $('eln').textContent = (lg ? 'forgot? · ' : 'on shift · ') + elapsed(ms); $('eln').parentNode.style.color = lg ? '#ff9f0a' : '#aaa';
       const c = Math.floor(live * 100); if (c !== lastCents) { if (lastCents !== -1) { showPlus = true; plusStart = t; } lastCents = c; }
     }
   }
   if (kind === 'fix') {
     const x = S.shifts[editIdx]; if (!x) return; const len = x.end - x.start, py = money(pay(x));
     $('ti').textContent = isNew ? (len > 12 * H ? 'oops, forgot to stop?' : '') : 'fix this shift';
-    $('py').textContent = py; $('py').parentNode.style.fontSize = fit(py, [124, 114, 100, 88]) + 'px';
+    $('py').textContent = py; $('py').parentNode.style.fontSize = paySize(py) + 'px';
     $('inf').textContent = hm(len) + ' · ' + money(x.wage) + '/hr';
     $('st').textContent = day(x.start) + ', ' + clk(x.start); $('en').textContent = day(x.end) + ', ' + clk(x.end);
-    $('chips').innerHTML = ['1m', '5m', '10m', '1h'].map((c, i) => `<span style="padding:0 14px;cursor:pointer;color:${i === step ? '#ffe066' : '#777'}" onclick="demo.step(${i})">${c}</span>`).join('');
+    $('chips').innerHTML = ['1m', '5m', '10m', '1h'].map((c, i) => `<span style="padding:0 20px;cursor:pointer;color:${i === step ? '#ffe066' : '#777'}" onclick="demo.step(${i})">${c}</span>`).join('');
     if (armed && t - armed > 3000) armed = 0;
     $('del').textContent = armed ? 'tap again to delete' : 'delete this shift'; $('del').style.color = armed ? '#ff7a7a' : '#999';
   }
@@ -181,7 +207,7 @@ function update() {
 
 const demo = {
   show(name) {
-    if (name === 'on' && !S.running) { S.running = true; S.startTs = now() - 5 * H - 21 * 60000; }
+    if (name === 'on' && !S.running) { S.running = true; S.startTs = now() - 3 * H - 6 * 60000 - 42000; }
     if (name === 'off') S.running = false;
     if (name === 'fix') { editIdx = S.shifts.length - 1; isNew = 0; }
     stack = [name === 'on' || name === 'off' ? 'home' : name]; lastCents = -1; render();
@@ -202,7 +228,9 @@ const demo = {
   adj(w, d) { const x = S.shifts[editIdx], dl = d * [1, 5, 10, 60][step] * 60000; if (w === 's') x.start = Math.min(x.start + dl, x.end - 60000); else x.end = Math.min(Math.max(x.end + dl, x.start + 60000), now()); update(); },
   tapDelete() { if (!armed) { armed = Date.now(); update(); return; } S.shifts.splice(editIdx, 1); armed = 0; demo.back(); toast('shift deleted'); },
   tapErase() { if (!eraseArmed) { eraseArmed = Date.now(); update(); return; } eraseArmed = 0; S.shifts = []; toast('all shifts erased'); update(); },
-  longShift() { S.running = true; S.startTs = now() - 13 * H - 120000; stack = ['home']; lastCents = -1; render(); }
+  longShift() { S.running = true; S.startTs = now() - 13 * H - 120000; stack = ['home']; lastCents = -1; render(); },
+  // pretend there are a lot of past shifts, so the total is above $1,000
+  bigTotal() { const d = Date.now(); for (let i = 0; i < 12; i++) S.shifts.push({ start: d - (20 + i) * 86400e3 - 8 * H, end: d - (20 + i) * 86400e3, wage: 15.5 }); S.running = false; stack = ['home']; lastCents = -1; render(); }
 };
 setInterval(() => { const n = Date.now(); vt += (n - last) * speed; last = n; update(); }, 100);
 demo.show('on');
