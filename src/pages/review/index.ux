@@ -185,20 +185,15 @@ export default {
   font-family: CaveatBrush;
   src: url('/common/fonts/CaveatBrush.ttf');
 }
-@font-face {
-  font-family: Caveat;
-  src: url('/common/fonts/Caveat.ttf');
-}
-text { font-family: Caveat; color: #ffffff; }
+text { font-family: CaveatBrush; color: #ffffff; }
 
 .page { width: 480px; height: 686px; background-color: #000000; }
 .bg { width: 480px; height: 686px; }
 .abs { position: absolute; }
 .row { position: absolute; left: 0px; width: 480px; text-align: center; }
 
-.clock { font-size: 100px; font-weight: bold; }
+.clock { font-size: 100px; }
 .title { font-size: 43px; color: #ff9f0a; }
-.money { font-weight: bold; }
 .info { font-size: 37px; color: #999999; }
 .lbl { font-size: 29px; color: #999999; }
 .val { font-size: 46px; }
@@ -218,7 +213,7 @@ text { font-family: Caveat; color: #ffffff; }
 .chip { font-size: 43px; color: #777777; padding-left: 20px; padding-right: 20px; }
 .on { color: #ffe066; }
 
-.done-text { font-family: CaveatBrush; font-size: 72px; color: #ffe066; }
+.done-text { font-size: 72px; color: #ffe066; }
 .del { font-size: 46px; color: #999999; }
 .del-armed { color: #ff7a7a; }
 </style>

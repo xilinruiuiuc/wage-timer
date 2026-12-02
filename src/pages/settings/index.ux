@@ -114,22 +114,18 @@ export default {
   font-family: CaveatBrush;
   src: url('/common/fonts/CaveatBrush.ttf');
 }
-@font-face {
-  font-family: Caveat;
-  src: url('/common/fonts/Caveat.ttf');
-}
-text { font-family: Caveat; color: #ffffff; }
+text { font-family: CaveatBrush; color: #ffffff; }
 
 .page { width: 480px; height: 686px; background-color: #000000; }
 .bg { width: 480px; height: 686px; }
 .abs { position: absolute; }
 .row { position: absolute; left: 0px; width: 480px; text-align: center; }
 
-.clock { font-size: 80px; font-weight: bold; }
+.clock { font-size: 80px; }
 .label { font-size: 49px; color: #9a9a9a; }
-.wage { font-size: 120px; font-weight: bold; }
+.wage { font-size: 120px; }
 .note { font-size: 39px; color: #888888; }
-.erase { font-family: CaveatBrush; font-size: 62px; color: #ff7a7a; }
+.erase { font-size: 62px; color: #ff7a7a; }
 
 /* invisible 60x60 tap area over the drawn -/+ circles */
 .tap { position: absolute; width: 86px; height: 86px; }

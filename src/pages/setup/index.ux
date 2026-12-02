@@ -95,21 +95,17 @@ export default {
   font-family: CaveatBrush;
   src: url('/common/fonts/CaveatBrush.ttf');
 }
-@font-face {
-  font-family: Caveat;
-  src: url('/common/fonts/Caveat.ttf');
-}
-text { font-family: Caveat; color: #ffffff; }
+text { font-family: CaveatBrush; color: #ffffff; }
 
 .page { width: 480px; height: 686px; background-color: #000000; }
 .bg { width: 480px; height: 686px; }
 .abs { position: absolute; }
 .row { position: absolute; left: 0px; width: 480px; text-align: center; }
 
-.clock { font-size: 80px; font-weight: bold; }
+.clock { font-size: 80px; }
 .hello { font-size: 63px; color: #ffe066; }
 .ask { font-size: 46px; color: #aaaaaa; }
-.wage { font-size: 120px; font-weight: bold; }
+.wage { font-size: 120px; }
 .note { font-size: 37px; color: #888888; }
 
 /* invisible 60x60 tap area over each drawn -/+ circle */
@@ -135,7 +131,7 @@ text { font-family: Caveat; color: #ffffff; }
   justify-content: center;
   align-items: center;
 }
-.go-text { font-family: CaveatBrush; font-size: 80px; color: #ffe066; }
+.go-text { font-size: 80px; color: #ffe066; }
 
 /* invisible tap area laid over a hand-drawn image */
 .tap2 { position: absolute; justify-content: center; align-items: center; }

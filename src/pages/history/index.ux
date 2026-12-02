@@ -79,17 +79,17 @@ export default {
 
 <style>
 @font-face {
-  font-family: Caveat;
-  src: url('/common/fonts/Caveat.ttf');
+  font-family: CaveatBrush;
+  src: url('/common/fonts/CaveatBrush.ttf');
 }
-text { font-family: Caveat; color: #ffffff; }
+text { font-family: CaveatBrush; color: #ffffff; }
 
 .page { width: 480px; height: 686px; background-color: #000000; }
 .bg { width: 480px; height: 686px; }
 .abs { position: absolute; }
 .row { position: absolute; left: 0px; width: 480px; text-align: center; }
 
-.clock { font-size: 77px; font-weight: bold; }
+.clock { font-size: 77px; }
 .label { font-size: 46px; color: #9a9a9a; }
 .sum { font-size: 49px; color: #ffe066; }
 .empty { font-size: 46px; color: #777777; }
@@ -105,6 +105,6 @@ text { font-family: Caveat; color: #ffffff; }
 }
 .line1 { flex-direction: row; justify-content: space-between; align-items: center; }
 .day { font-size: 46px; }
-.pay { font-size: 51px; font-weight: bold; }
+.pay { font-size: 51px; }
 .range { font-size: 33px; color: #999999; }
 </style>
