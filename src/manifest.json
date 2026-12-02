@@ -1,8 +1,8 @@
 {
   "package": "com.xilin.wagetimer",
   "name": "Wage Timer",
-  "versionName": "4.0.0",
-  "versionCode": 13,
+  "versionName": "4.0.1",
+  "versionCode": 14,
   "minPlatformVersion": 1000,
   "icon": "/common/art/logo.png",
   "deviceTypeList": ["watch"],
